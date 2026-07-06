@@ -5,6 +5,8 @@ const MainDashboard: React.FC = () => {
   const [departments, setDepartments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [overview, setOverview] = useState<any>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   useEffect(() => {
     fetchDashboardData();
@@ -14,14 +16,18 @@ const MainDashboard: React.FC = () => {
   }, []);
 
   const fetchDashboardData = async () => {
+    setRefreshing(true);
     try {
       const response = await fetch('http://localhost:3000/api/v1/analytics/dashboard');
       const data = await response.json();
       setDepartments(data.departments);
       setOverview(data.overview);
+      setLastUpdated(new Date());
       setLoading(false);
     } catch (error) {
       console.error('Error fetching dashboard:', error);
+    } finally {
+      setRefreshing(false);
     }
   };
 
@@ -36,9 +42,30 @@ const MainDashboard: React.FC = () => {
   return (
     <div className="p-6 bg-gray-50 min-h-screen">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold text-gray-900">Dashboard TH Segamat</h1>
-        <p className="text-gray-600 mt-2">Operational Monitoring System</p>
+      <div className="mb-8 flex items-start justify-between">
+        <div>
+          <h1 className="text-4xl font-bold text-gray-900">Dashboard TH Segamat</h1>
+          <p className="text-gray-600 mt-2">Operational Monitoring System</p>
+        </div>
+        <div className="flex items-center space-x-3">
+          {lastUpdated && (
+            <span className="text-gray-500 text-sm">
+              Last updated: {lastUpdated.toLocaleTimeString()}
+            </span>
+          )}
+          <button
+            onClick={fetchDashboardData}
+            disabled={refreshing}
+            className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium px-4 py-2 rounded-lg shadow-sm transition-colors"
+          >
+            <span
+              className={`inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full ${
+                refreshing ? 'animate-spin' : ''
+              }`}
+            ></span>
+            <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
+          </button>
+        </div>
       </div>
 
       {/* Overview Cards */}
