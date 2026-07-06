@@ -37,9 +37,10 @@ analytics.get('/dashboard', (c) => {
         name: 'Kewangan',
         status: 'active',
         metrics: {
-          totalSpent: 3500000,
-          remaining: 1500000,
-          efficiency: 92,
+          totalBudget: 63012,
+          totalSpent: 9833.29,
+          remaining: 53178.71,
+          utilization: 15.6,
         },
       },
       {
